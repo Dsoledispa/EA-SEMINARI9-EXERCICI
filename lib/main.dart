@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'providers/authors_provider.dart';
 import 'providers/books_provider.dart';
+import 'providers/chat_provider.dart';
 import 'screens/author_detail_screen.dart';
 import 'screens/author_form_screen.dart';
 import 'screens/book_detail_screen.dart';
@@ -22,12 +23,14 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // MultiProvider: deja los providers disponibles para toda la app (el estado de libros y autores).
+    // MultiProvider: deja los providers disponibles para toda la app (libros, autores y chat).
     // Los ".." llaman a loadBooks / loadAuthors nada más crearlos, para pedir los datos a la API.
+    // El chat no pide nada: empieza con la lista vacía.
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => BooksProvider()..loadBooks()),
         ChangeNotifierProvider(create: (_) => AuthorsProvider()..loadAuthors()),
+        ChangeNotifierProvider(create: (_) => ChatProvider()),
       ],
       // GetMaterialApp = MaterialApp de GetX. Añade las rutas con nombre (routing)
       child: GetMaterialApp(
