@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ea_seminari9_flutter/models/author.dart';
 import 'package:ea_seminari9_flutter/models/book.dart';
+import 'package:ea_seminari9_flutter/models/message.dart';
 import 'package:ea_seminari9_flutter/utils/format.dart';
 
 // Tests sencillos de la serialización: fromJson (JSON -> objeto) y toJson (objeto -> JSON)
@@ -56,5 +57,27 @@ void main() {
     ).toJson());
     expect(json.containsKey('nationality'), false);
     expect(json['active'], false);
+  });
+
+  test('Message.fromJson lee el texto, el emisor y la fecha', () {
+    final message = Message.fromJson({
+      'text': 'Hola',
+      'sender': 'Ana',
+      'date': '2026-12-17T10:30:00.000',
+    });
+    expect(message.text, 'Hola');
+    expect(message.sender, 'Ana');
+    expect(message.date, DateTime(2026, 12, 17, 10, 30));
+  });
+
+  test('Message.toJson manda la fecha como texto ISO y vuelve igual con fromJson', () {
+    final original = Message(text: 'Hola', sender: 'Yo', date: DateTime(2026, 12, 17, 10, 30));
+    final json = original.toJson();
+    expect(json['date'], '2026-12-17T10:30:00.000');
+
+    final copy = Message.fromJson(json); // ida y vuelta: objeto -> JSON -> objeto
+    expect(copy.text, original.text);
+    expect(copy.sender, original.sender);
+    expect(copy.date, original.date);
   });
 }
