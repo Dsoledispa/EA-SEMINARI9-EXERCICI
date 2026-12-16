@@ -1,8 +1,8 @@
 # Seminari 9: API REST para el BackOffice de Flutter
 
-Backoffice adaptado a **Flutter** y Dart para el **Seminario 9 de EA**. Es la versión de Flutter del backoffice que antes hicimos en React Native: usa **la misma API REST** (`EA-Seminari9-Flutter-API`) y dispone de las pantallas de gestión de autores y libros (listar, buscar en tiempo real, crear, editar y borrar autores y libros, vista en lista o tarjetas, permisos de hardware/cámara y pantalla explicativa de teoría).
+Backoffice adaptado a **Flutter** y Dart para el **Seminario 9 de EA**. Es la versión de Flutter del backoffice que antes hicimos en React Native: usa **la misma API REST** (`EA-Seminari9-Flutter-API`) y dispone de las pantallas de gestión de autores y libros (listar, buscar en tiempo real, crear, editar y borrar autores y libros, vista en lista o tarjetas y permisos de hardware/cámara).
 
-Incluye además la solución completa al ejercicio del campo **Editorial (`publisher`)**.
+Incluye además la solución completa al ejercicio del campo **Editorial (`publisher`)** y el ejercicio del **chat sencillo** (ver [Chat](#chat)).
 
 ## Requisitos
 
@@ -63,10 +63,10 @@ La URL de la API se gestiona automáticamente según la plataforma en `lib/confi
 lib/
 ├── main.dart                 punto de entrada: providers y rutas con nombre (GetX)
 ├── config/environment.dart   URL de la API según la plataforma
-├── models/                   Author y Book (con fromJson y toJson)
+├── models/                   Author, Book y Message (con fromJson y toJson)
 ├── services/                 http_client, author_service, book_service, permissions_service
-├── providers/                BooksProvider y AuthorsProvider (estado de los datos, Provider)
-├── controllers/              estado de cada pantalla (GetX): formularios, detalles, buscador, pestañas y permisos
+├── providers/                BooksProvider, AuthorsProvider y ChatProvider (estado de los datos, Provider)
+├── controllers/              estado de cada pantalla (GetX): formularios, detalles, buscador, pestañas, permisos y chat
 ├── utils/format.dart         formato de fechas, precios, removeEmpty...
 ├── theme/app_colors.dart     colores de la app
 ├── widgets/                  tarjetas, buscador, diálogos, campos...
@@ -83,13 +83,14 @@ lib/
 
 | Ruta | Pantalla | Fichero |
 |---|---|---|
-| `/` | Pestañas: Libros, Autores, Permisos y Teoría | `screens/home_screen.dart` |
+| `/` | Pestañas: Libros, Autores y Permisos | `screens/home_screen.dart` |
 | `/books/new` | Nuevo Libro | `screens/book_form_screen.dart` |
 | `/books/:id` | Detalle Libro | `screens/book_detail_screen.dart` |
 | `/books/:id/edit` | Editar Libro | `screens/book_form_screen.dart` |
 | `/authors/new` | Nuevo Autor | `screens/author_form_screen.dart` |
 | `/authors/:id` | Detalle Autor | `screens/author_detail_screen.dart` |
 | `/authors/:id/edit` | Editar Autor | `screens/author_form_screen.dart` |
+| `/chat` | Chat | `screens/chat_screen.dart` |
 
 ## Pantallas
 
@@ -102,11 +103,40 @@ lib/
 | Nuevo / Editar Autor | `screens/author_form_screen.dart` | Formulario con roles, estado activo y foto de perfil. |
 | Detalle Autor | `screens/author_detail_screen.dart` | Información del autor, biografía y estado. |
 | Permisos Nativos | `screens/permissions_screen.dart` | Demostrador interactivo de permisos de Cámara y Galería (`permissions_service.dart`). |
-| Teoría & Comparativa | `screens/info_screen.dart` | 15 apartados de Flutter: multiplataforma, Dart, widgets, estado, rutas, renderizado, etc. |
+| Chat | `screens/chat_screen.dart` | Chat sencillo en memoria: lista de mensajes (los propios a la derecha), campo de texto y botón Enviar. |
+
+## Chat
+
+Ejercicio del seminario: un chat sencillo, **sin websockets** y sin tocar la API. Se entra con el botón
+flotante de la pantalla principal, que navega con `Get.toNamed('/chat')`.
+
+| Pieza | Fichero | Qué hace |
+|---|---|---|
+| Modelo | `models/message.dart` | `Message` con texto, emisor y fecha, y su `fromJson` / `toJson` (la fecha viaja como texto ISO 8601). |
+| Provider | `providers/chat_provider.dart` | Guarda la lista de mensajes. `send()` añade un mensaje y llama a `notifyListeners()`. |
+| Controlador GetX | `controllers/chat_controller.dart` | Guarda el texto escrito en una variable `.obs`. `canSend` es falso si el campo está vacío. |
+| Pantalla | `screens/chat_screen.dart` | `Scaffold`, `ListView.builder` con burbujas, `TextField` y botón Enviar dentro de un `Obx`. |
+
+Cómo funciona:
+
+- Al escribir, el `TextField` actualiza `text` en el `ChatController`. El botón Enviar está dentro de un
+  `Obx`, así que se repinta solo y queda desactivado (`onPressed: null`) mientras el campo está vacío.
+- Al pulsar Enviar (o Enter), el controlador llama a `ChatProvider.send()` y vacía el campo. El provider
+  añade el mensaje y avisa con `notifyListeners()`; la pantalla, que lo escucha con `context.watch`, pinta
+  la lista de nuevo.
+- **Por qué Provider para los mensajes**: son datos de la app, igual que los libros y los autores. El
+  `ChatProvider` se crea una sola vez en el `MultiProvider` de `main.dart`, así que los mensajes siguen ahí
+  aunque salgas del chat y vuelvas.
+- **Por qué GetX para la pantalla**: el texto que se está escribiendo y si Enviar está activo solo
+  importan a esta pantalla. El controlador se crea al entrar y se borra al salir.
+- La API no tiene usuarios, así que "yo" es un emisor fijo (`ChatProvider.me`). Los mensajes con ese
+  emisor se pintan a la derecha y los de cualquier otro emisor, a la izquierda.
+- Los mensajes viven en memoria: se pierden al recargar la página, y dos navegadores no se ven entre sí
+  (para eso haría falta un servidor, por ejemplo con websockets).
 
 ## Comprobar el proyecto
 
 ```bash
 flutter analyze   # busca errores en el código
-flutter test      # ejecuta los tests de formato y de serialización (fromJson / toJson)
+flutter test      # ejecuta los tests de formato, de serialización (fromJson / toJson) y del ChatProvider
 ```
