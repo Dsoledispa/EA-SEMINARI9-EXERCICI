@@ -128,7 +128,8 @@ class AuthorsScreen extends StatelessWidget {
                                 )
                               : ListView.builder(
                                   physics: const AlwaysScrollableScrollPhysics(),
-                                  padding: const EdgeInsets.only(bottom: 24),
+                                  // abajo dejamos hueco para el botón flotante del chat, que si no tapa la última tarjeta
+                                  padding: const EdgeInsets.only(bottom: 88),
                                   itemCount: filtered.length,
                                   itemBuilder: (context, index) {
                                     final author = filtered[index];

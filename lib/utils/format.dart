@@ -29,6 +29,13 @@ String formatDate(String? iso) {
   return '${parts[2]}/${parts[1]}/${parts[0]}';
 }
 
+// Hora de un mensaje del chat: de un DateTime a "09:05"
+String formatTime(DateTime date) {
+  final hh = date.hour.toString().padLeft(2, '0');
+  final mm = date.minute.toString().padLeft(2, '0');
+  return '$hh:$mm';
+}
+
 String formatPrice(double? price) {
   if (price == null) return '';
   return '${price.toStringAsFixed(2)} €';

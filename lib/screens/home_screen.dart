@@ -29,6 +29,15 @@ class HomeScreen extends StatelessWidget {
             PermissionsScreen(),
           ],
         ),
+        // Entrada al chat. Va aquí y no en cada pestaña para que se vea en las tres;
+        // navega con la ruta con nombre de GetX, igual que el resto de la app.
+        floatingActionButton: FloatingActionButton(
+          onPressed: () => Get.toNamed('/chat'),
+          tooltip: 'Chat',
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
+          child: const Icon(Icons.chat_bubble_outline),
+        ),
         bottomNavigationBar: NavigationBar(
           selectedIndex: c.currentIndex.value,
           backgroundColor: Colors.white,

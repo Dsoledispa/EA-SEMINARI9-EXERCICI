@@ -91,7 +91,8 @@ class PermissionsScreen extends StatelessWidget {
         surfaceTintColor: Colors.white,
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        // abajo dejamos hueco para el botón flotante del chat
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 88),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

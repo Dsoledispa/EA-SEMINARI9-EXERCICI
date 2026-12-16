@@ -9,6 +9,7 @@ import 'screens/author_detail_screen.dart';
 import 'screens/author_form_screen.dart';
 import 'screens/book_detail_screen.dart';
 import 'screens/book_form_screen.dart';
+import 'screens/chat_screen.dart';
 import 'screens/home_screen.dart';
 import 'theme/app_colors.dart';
 
@@ -52,6 +53,8 @@ class MyApp extends StatelessWidget {
           GetPage(name: '/authors/new', page: () => const AuthorFormScreen()),
           GetPage(name: '/authors/:id/edit', page: () => const AuthorFormScreen()),
           GetPage(name: '/authors/:id', page: () => const AuthorDetailScreen()),
+          // Chat: se entra con Get.toNamed('/chat') desde el botón flotante de la home
+          GetPage(name: '/chat', page: () => const ChatScreen()),
         ],
       ),
     );
